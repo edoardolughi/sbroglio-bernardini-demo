@@ -1,0 +1,402 @@
+@font-face{font-family:"Archivo";src:url("caratteri/Archivo.ttf") format("truetype");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+/* Stile di Sbroglio per le app (come le tavole dei ripartitori): nero, bianco caldo, un solo arancio
+   per «tocca a te adesso», stati detti con forma + parola. Solo caratteri del dispositivo. */
+:root{color-scheme:dark;--fondo:#060606;--tessera:rgba(255,255,255,.045);--testo:#f2f0ea;--grigio:#a8a8a4;
+--linea:rgba(255,255,255,.14);--forte:rgba(255,255,255,.4);--arancio:#ff5a1f;
+--sans:"Archivo",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 120% 40% at 50% 0,rgba(255,255,255,.07),transparent 70%) fixed,var(--fondo);
+color:var(--testo);font:1.0625rem/1.45 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+.nastro{margin:0;padding:8px 16px;text-align:center;font-size:0.9375rem;color:var(--grigio);border-bottom:1px solid var(--linea)}
+main{max-width:560px;margin:0 auto;padding:12px 20px 40px}
+main.largo{max-width:1040px}
+h1{font:750 2.25rem/1.05 var(--sans);letter-spacing:-.02em;margin:6px 0 14px;text-wrap:balance}
+h2{font:600 1.125rem var(--sans);color:var(--grigio);margin:28px 0 10px}
+p{margin:8px 0}
+.piccolo{font-size:0.9375rem;color:var(--grigio)}
+.indietro{display:inline-flex;align-items:center;min-height:48px;color:var(--testo);text-decoration:none;font-size:1.0625rem}
+.indietro::before{content:"‹";font-size:1.875rem;margin-right:8px;line-height:1}
+.gruppo{border:1px solid var(--linea);border-radius:14px;background:var(--tessera);overflow:hidden}
+.riga{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 16px;border-top:1px solid var(--linea);
+color:var(--testo);text-decoration:none;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;text-align:left;cursor:pointer}
+.riga:first-child{border-top:0}
+.riga>span:first-child{flex:1;display:flex;flex-direction:column;min-width:0}
+.riga small{font-size:0.9375rem;color:var(--grigio)}
+.riga.tocca{background:rgba(255,90,31,.08);box-shadow:inset 3px 0 0 var(--arancio)}
+.stato{font-size:0.9375rem;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.stato::before{content:"";width:14px;height:14px;border-radius:50%;border:2px dotted var(--grigio)}
+.stato.attesa{color:var(--grigio)}
+.stato.controllare{color:var(--arancio)}.stato.controllare::before{border:2px solid var(--arancio);background:radial-gradient(var(--arancio) 40%,transparent 45%)}
+.stato.pronta::before{border:2px solid var(--testo);background:linear-gradient(90deg,var(--testo) 50%,transparent 50%)}
+.stato.inviata::before{border:2px solid var(--testo);background:var(--testo)}
+.tasto{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:10px 18px;border-radius:14px;
+font:600 1.125rem var(--sans);border:1px solid var(--forte);background:var(--tessera);color:var(--testo);cursor:pointer;text-decoration:none;margin-top:12px;text-align:center}
+.tasto.pieno{background:var(--testo);border-color:var(--testo);color:var(--fondo)}
+.tasto:disabled{background:transparent;color:var(--grigio);border:1px dashed var(--forte);cursor:not-allowed}
+.tasto.pieno{margin-top:24px}
+.tasto.prova{border-style:dashed;font-weight:400;color:var(--grigio);background:none}
+button.indietro{background:none;border:0;font:1.0625rem var(--sans);padding:0;cursor:pointer}
+input[type=date].vuota{color:var(--grigio)}
+.aiuto{display:block;margin-top:4px}
+.quando{font-size:0.9375rem;white-space:nowrap}
+#testo{min-height:240px}
+.tasto.corto{width:auto;min-height:44px;font-size:0.9375rem;margin:0}
+label{display:block;margin-top:16px;font-size:0.9375rem;color:var(--grigio)}
+input,select,textarea{display:block;width:100%;min-width:0;min-height:52px;margin-top:6px;padding:10px 14px;font:1.125rem var(--sans);
+color:var(--testo);background:var(--tessera);border:1px solid var(--forte);border-radius:12px}
+input[type=date]{-webkit-appearance:none;appearance:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--testo);outline-offset:2px}
+.tasto:focus-visible,.riga:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--arancio);outline-offset:2px}
+textarea{min-height:150px;line-height:1.45}
+select option{background:#111;color:var(--testo)}
+.scelte{display:grid;gap:10px;margin-top:8px}
+.scelte button{min-height:60px;text-align:left;padding:10px 16px;border-radius:12px;border:1px solid var(--linea);background:var(--tessera);color:var(--testo);font:inherit;cursor:pointer}
+.scelte button small{display:block;font-size:0.9375rem;color:var(--grigio)}
+.scelte button[aria-pressed=true]{border:2px solid var(--testo)}
+.scelte button[aria-pressed=true]::after{content:"✓ scelto";float:right;font-size:0.9375rem}
+/* il filo: dritto dove si è già passati, a puntini dove manca */
+.filo{display:flex;align-items:center;gap:0;margin:16px 0}
+.filo i{flex:1;height:2px;background:var(--testo)}
+.filo i.no{height:4px;background:radial-gradient(circle,var(--grigio) 2px,transparent 2.5px) center/14px 4px repeat-x}
+.coppia{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.numeri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.numeri b{display:block;font:700 3.25rem/.95 var(--sans);letter-spacing:-.03em}
+.numeri span{font-size:0.9375rem;color:var(--grigio)}
+.doc{border:1px solid var(--linea);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--tessera)}
+.doc img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:8px;margin-top:8px;background:#000}
+.doc.manca{border-style:dashed;border-color:var(--forte)}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.campo{display:flex;gap:10px;align-items:flex-end}
+.campo label{flex:1;min-width:0}
+.ok{min-height:52px;min-width:104px;padding:0 10px;border-radius:12px;border:1px solid var(--forte);background:none;color:var(--grigio);font:600 0.9375rem var(--sans);cursor:pointer}
+.ok[aria-pressed=true]{background:var(--testo);color:var(--fondo)}
+.allarme{border-left:3px solid var(--arancio);background:rgba(255,90,31,.08);padding:12px 14px;border-radius:0 12px 12px 0;margin:12px 0}
+.finto{display:inline-block;border:1px dashed var(--forte);border-radius:999px;padding:2px 10px;font-size:0.9375rem;color:var(--grigio)}
+.spunta{display:flex;gap:12px;align-items:flex-start;color:var(--testo);font-size:1.0625rem}
+.spunta input{width:24px;min-width:24px;min-height:24px;height:24px;margin:0;accent-color:#f2f0ea}
+.foglio{background:#f7f5ef;color:#141414;border-radius:12px;padding:24px;font:1rem/1.6 var(--sans);white-space:pre-wrap}
+#avviso{position:fixed;left:16px;right:16px;top:16px;max-width:520px;margin:auto;background:var(--testo);color:var(--fondo);
+padding:14px 16px;border-radius:12px;text-align:center;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#avviso.vede{opacity:1}
+@media (min-width:860px){.due{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.fermi{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.fermi .doc img{max-height:180px}}
+@media (max-width:480px){a.riga{flex-wrap:wrap}a.riga>span:first-child{flex-basis:100%}}
+@media (max-width:400px){.coppia{grid-template-columns:1fr}h1{font-size:2.0625rem}.porta b{font-size:1.1875rem}}
+@media print{body{background:#fff}.nastro,.testata,.barra,.indietro,.tasto,#avviso,h1,.piccolo{display:none}.foglio{background:#fff;padding:0}}
+input[type=date].vuota::-webkit-datetime-edit{opacity:.35}
+.doc .tasto{margin-top:12px}
+
+/* come l'app SEAR: testata con chi sei, dati a spaziatura fissa, tasto chiaro fisso in basso */
+.testata{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.marchio{font-weight:700;font-size:1.0625rem}
+.chi{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 14px;border:1px solid var(--forte);border-radius:999px;font-size:0.9375rem}
+.chi::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--testo)}
+.occhiello{margin:14px 0 0;font:500 1.0625rem var(--sans);color:var(--grigio)}
+.sotto{font-size:1.125rem;color:var(--grigio);margin:0 0 18px}
+.dato,.quando,.foglio-dato{font-family:var(--mono)}
+.riga small{font-size:0.9375rem}
+.barra{position:sticky;bottom:0;margin:24px -20px -40px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--fondo);border-top:1px solid var(--linea);z-index:5}
+.barra .tasto{margin:0}
+.porte{list-style:none;margin:0;padding:0}
+.porte li{position:relative;padding-bottom:14px}
+.porte li:not(:last-child)::after{content:"";position:absolute;left:35px;top:calc(100% - 16px);height:18px;border-left:3px dotted var(--grigio);z-index:1}
+.porta{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--forte);border-radius:18px;background:var(--tessera);color:var(--testo);text-decoration:none}
+.porta i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--testo);color:var(--fondo);font:700 1.1875rem/2.5rem var(--sans);text-align:center}
+.porta span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.porta b{font-size:1.25rem}.porta small{font-size:1rem;color:var(--grigio)}
+.porta em{font-style:normal;font-size:0.9375rem;color:var(--arancio);margin-top:4px}
+.giro{list-style:none;margin:8px 0 18px;padding:4px 16px;border:1px solid var(--linea);border-radius:14px;background:var(--tessera)}
+.giro li{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--linea)}
+.giro li:first-child{border-top:0}
+.giro li::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px dotted var(--grigio)}
+.giro li span{flex:1;min-width:0}.giro small{font-size:0.9375rem;color:var(--grigio);white-space:nowrap}
+.giro .fatto::before{border:2px solid var(--testo);background:var(--testo)}
+.giro .dopo{color:var(--grigio)}
+.giro .ora::before{border:2px solid var(--arancio);background:radial-gradient(var(--arancio) 40%,transparent 45%)}
+.giro .ora small{color:var(--arancio)}
+.messaggio{border:1px solid var(--linea);border-radius:14px;background:var(--tessera);padding:14px 16px}
+main.largo .barra{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+
+main{display:flex;flex-direction:column;min-height:calc(100vh - 42px);min-height:calc(100dvh - 42px)}
+main>*{flex-shrink:0}
+main.largo{width:100%}
+.barra{margin-top:auto;margin-bottom:-40px}
+main>*:has(+.barra){margin-bottom:24px}
+.barra .tasto+.tasto{margin-top:10px}
+.stato.pronta{color:var(--arancio)}
+.stato.pronta::before{border:2px solid var(--arancio);background:linear-gradient(90deg,var(--arancio) 50%,transparent 50%)}
+.giro .altri::before{border:2px solid var(--testo);background:linear-gradient(90deg,var(--testo) 50%,transparent 50%)}
+.giro-corto{display:none}
+.scelte button{position:relative;padding-right:88px}
+.scelte button[aria-pressed=true]::after{float:none;position:absolute;top:18px;right:14px}
+#avviso{top:auto;bottom:110px}
+.fermi{position:static;max-height:none;overflow:visible}
+@media (max-width:859px){.largo .giro{display:none}.largo .giro-corto{display:block;margin:0 0 10px;font-weight:600}.giro-corto.mio{color:var(--arancio)}.doc img{max-height:170px}}
+
+.scheda{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:14px 0;border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:var(--linea)}
+.scheda div{background:#111;padding:10px 14px;min-width:0}
+.scheda dt{font-size:0.9375rem;color:var(--grigio)}.scheda dd{margin:2px 0 0;font-size:1.0625rem}
+.nota{display:block;margin-top:4px;color:var(--arancio);font-size:0.9375rem}.nota:empty{display:none}
+label.allarmato input{border-color:var(--arancio)}
+.campo{align-items:flex-start}.campo .ok{margin-top:39px}
+.inquadra{margin-bottom:8px}
+.impegno{border:1px solid var(--linea);border-radius:14px;background:var(--tessera);margin-bottom:12px;overflow:hidden}
+.impegno .riga{min-height:72px}
+.impegno .quando{display:flex;flex-direction:column;align-items:flex-end}
+.impegno.urgente{box-shadow:inset 3px 0 0 var(--arancio)}.impegno.urgente .quando small{color:var(--arancio)}
+.esporta{display:flex;gap:10px;margin:0;padding:0 16px 12px}
+.esporta a{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--forte);border-radius:12px;color:var(--testo);text-decoration:none;font-size:0.9375rem}
+@media (max-width:480px){.impegno a.riga{flex-wrap:nowrap}.impegno a.riga>span:first-child{flex-basis:auto}}
+
+/* il tratteggio vuol dire solo «tasto della demo»; una riga con la freccia si tocca */
+.tasto:disabled{border:1px solid var(--linea);background:var(--tessera);color:var(--grigio)}
+p.riga{cursor:default}
+a.riga::after{content:"›";flex:none;font-size:1.375rem;color:var(--grigio)}
+@media (max-width:480px){a.riga{position:relative;padding-right:40px}a.riga::after{position:absolute;right:16px;top:50%;transform:translateY(-50%)}}
+.scheda .manca-dato dd{color:var(--arancio)}
+.dato,.quando,.foglio-dato{font-family:var(--sans);font-variant-numeric:tabular-nums}
+.campo .ok{margin-top:44px}
+input[type=date]{display:flex;align-items:center}
+input[type=date]::-webkit-date-and-time-value{margin:0;text-align:left}
+#avviso{bottom:172px}
+.numeri{margin-top:28px}
+.coppia .tasto{margin-top:0}
+.coppia+.piccolo,.scelte+.piccolo{margin-top:24px}
+.sotto,small{text-wrap:pretty}
+
+/* tappe: ora, chi, mail automatica */
+.giro li{display:block;padding:9px 0 9px 30px;position:relative;border-top:0}
+.giro li::before{position:absolute;left:0;top:14px}
+.giro li:not(:last-child)::after{content:"";position:absolute;left:7px;top:34px;bottom:-12px;border-left:2px dotted var(--grigio)}
+.giro li.fatto:not(:last-child)::after{border-left:2px solid var(--testo)}
+.giro li>div{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline}
+.giro li small{font-variant-numeric:tabular-nums}
+.mail{grid-column:1/-1;font-size:0.9375rem;color:var(--grigio)}
+.mail summary,.tappe summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px}
+.mail summary::after,.tappe summary::after{content:"›";font-size:1.125rem}
+.mail[open] summary::after,.tappe[open] summary::after{transform:rotate(90deg)}
+.mail summary::-webkit-details-marker,.tappe summary::-webkit-details-marker{display:none}
+.mail p{margin:2px 0 6px}
+.tappe{margin:8px 0}.tappe summary{font-weight:600;min-height:44px}
+
+/* quanti documenti su quanti */
+.contatore{border:1px solid var(--linea);border-radius:14px;background:var(--tessera);padding:14px 16px;margin:12px 0}
+.contatore p{margin:0;display:flex;align-items:baseline;gap:10px;color:var(--grigio);font-size:1.25rem}
+.contatore p b{font:750 4rem/1 var(--sans);color:var(--testo);letter-spacing:-.03em}
+.tacche{display:flex;gap:6px;margin:12px 0}
+.tacche i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
+.tacche i.si{background:var(--testo)}
+.contatore ul{list-style:none;margin:0;padding:0}
+.contatore li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--linea)}
+.contatore li small{color:var(--grigio);white-space:nowrap}
+.contatore li.si{color:var(--grigio)}
+.conta{color:var(--grigio)}.conta b{font-size:1.75rem;color:var(--testo)}
+
+/* tre errori da evitare prima della foto */
+.errori{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0;padding:0}
+.errori li{border:1px solid var(--linea);border-radius:12px;background:var(--tessera);padding:10px 8px}
+.errori svg{display:block;width:100%;aspect-ratio:72/56;fill:none;stroke:var(--testo);stroke-width:2;stroke-linecap:round}
+.errori .luce{fill:var(--testo);stroke:none;opacity:.92}
+.errori .buio{fill:#000;stroke:var(--forte)}.errori .buio~path{opacity:.25}
+.errori .cornice{stroke-dasharray:4 5;stroke:var(--grigio)}
+.errori b{display:block;font-size:0.9375rem;margin-top:6px}.errori small{display:block;font-size:0.8125rem;color:var(--grigio);line-height:1.3}
+
+/* elenco dello studio: l'arancio sta solo su «Tocca a voi» */
+h2.tocca-voi{color:var(--arancio)}
+h2.tocca-voi::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--arancio);margin-right:8px}
+.lato .stato,.solo-tel .stato{color:var(--grigio)}
+.lato .stato::before,.solo-tel .stato::before{border-color:var(--testo);width:12px;height:12px}
+.lato .stato.controllare::before,.solo-tel .stato.controllare::before{background:radial-gradient(var(--testo) 40%,transparent 45%)}
+.lato .stato.pronta::before,.solo-tel .stato.pronta::before{background:linear-gradient(90deg,var(--testo) 50%,transparent 50%)}
+.lato .stato.attesa::before,.solo-tel .stato.attesa::before{border-color:var(--grigio)}
+
+/* mese e scadenze */
+.mese{border:1px solid var(--linea);border-radius:14px;background:var(--tessera);padding:10px}
+.testa-mese{display:flex;align-items:center;justify-content:space-between}
+.testa-mese button{width:44px;height:44px;border:0;background:none;color:var(--testo);font:1.875rem var(--sans);cursor:pointer}
+.giorni{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.giorni em{font-style:normal;font-size:0.8125rem;color:var(--grigio);padding:4px 0}
+.giorni>span:empty{min-height:0}
+.giorni>span{min-height:44px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:8px;font-size:0.9375rem;font-variant-numeric:tabular-nums}
+.giorni u{text-decoration:none;width:28px;line-height:28px;border-radius:50%}
+.giorni .oggi u{background:var(--testo);color:var(--fondo);font-weight:700}
+.giorni i{width:6px;height:6px;border-radius:50%;background:var(--testo)}
+.giorni .tardi i{background:none;border:1.5px solid var(--testo);width:8px;height:8px}
+.giorni a,.giorni>span>small{display:none}
+h2.ritardo{color:var(--arancio)}
+.impegno.urgente{box-shadow:none}
+
+/* lo studio al computer: elenco a sinistra, pratica a destra */
+.lato{display:none}
+@media (min-width:1080px){
+  main.studio-pc{max-width:none;width:100%;padding:0;display:grid;grid-template-columns:clamp(340px,27vw,400px) minmax(0,1fr);height:calc(100dvh - 42px);min-height:0}
+  .lato{display:block;overflow:auto;padding:20px 18px 32px;border-right:1px solid var(--linea)}
+  .lato .marchio{color:var(--testo);text-decoration:none}
+  .lato nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 0}
+  .lato nav a{min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--linea);border-radius:12px;color:var(--grigio);text-decoration:none}
+  .lato nav a.qui{border-color:var(--testo);color:var(--testo);font-weight:600}
+  .lato .tasto{min-height:44px;font-size:1rem}
+  .lato h2{font-size:0.9375rem;margin:22px 0 8px}
+  .lato a.riga{flex-wrap:wrap;min-height:64px;padding:10px 14px;gap:4px}
+  .lato a.riga>span:first-child{flex-basis:100%}
+  .lato a.riga::after{display:none}
+  .lato a.riga.attiva{background:rgba(255,255,255,.1);box-shadow:inset 3px 0 0 var(--testo)}
+  .dettaglio{display:flex;flex-direction:column;overflow:auto;padding:8px 36px 40px}
+  .dettaglio>*{flex-shrink:0;width:100%;max-width:1040px}
+  .dettaglio>.testata{justify-content:flex-end}
+  .dettaglio>.testata .indietro{display:none}
+  .dettaglio h1{font-size:1.875rem}
+  .dettaglio .barra{display:flex;justify-content:flex-end;margin:auto 0 -40px;padding:12px 0 16px}
+  .dettaglio .barra .tasto{width:auto;min-width:280px}
+  .solo-tel,.d-studio .coppia.solo-tel{display:none}
+  .dettaglio .scheda{grid-template-columns:repeat(3,1fr)}
+  .dettaglio .due{grid-template-columns:minmax(300px,5fr) 6fr}
+  .dettaglio .campo{align-items:center;gap:8px;min-height:52px}
+  .dettaglio .campo label{display:grid;grid-template-columns:130px minmax(0,1fr);column-gap:10px;align-items:center;margin:4px 0;font-size:0.875rem;line-height:1.25}
+  .dettaglio .campo input{margin:0;min-height:44px;font-size:1rem}
+  .dettaglio .campo .nota{grid-column:2}
+  .dettaglio .campo .ok{margin:0;min-height:44px;min-width:96px}
+  .dettaglio .agenda{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+  .agenda .mese{position:sticky;top:0}
+  .agenda h2:first-child{margin-top:0}
+  .giorni>span{min-height:84px;align-items:stretch;border:1px solid var(--linea);padding:4px}
+  .giorni>span:empty{border:0}
+  .giorni u{align-self:flex-start}
+  .giorni i{display:none}
+  .giorni a{display:block;font-size:0.75rem;line-height:1.3;text-align:left;color:var(--testo);text-decoration:none;background:rgba(255,255,255,.1);border-radius:5px;padding:2px 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .giorni>span>small{display:block;font-size:0.75rem}
+}
+@media (min-width:1080px){
+  .dettaglio{padding-bottom:0}
+  .dettaglio::after{content:"";flex:none;height:32px}
+  .dettaglio:has(>.barra)::after{display:none}
+  .dettaglio>.barra{margin:auto 0 0;bottom:0}
+  .dettaglio .agenda{grid-template-columns:minmax(0,1fr) 380px}
+  .giorni a{white-space:normal;overflow-wrap:anywhere}
+}
+
+.filo i.no{background:radial-gradient(circle,var(--grigio) 2px,transparent 2.5px) center/14px 4px round no-repeat}
+@media (min-width:1080px){
+  .dettaglio>.testata{margin-bottom:-56px}
+  .dettaglio .tappe{margin:0}
+  .dettaglio .scheda{margin:4px 0 0}
+  .dettaglio .due [data-azione="conferma-tutti"]{min-height:44px;margin-bottom:12px}
+  .dettaglio .due h2{margin-top:18px}
+  .dettaglio .barra{gap:12px}
+  .dettaglio .barra .tasto+.tasto{margin-top:0}
+  .dettaglio .barra .prova{order:-1}
+  .studio-pc:has(h2.ritardo) h2.tocca-voi{color:var(--testo)}
+  .studio-pc:has(h2.ritardo) h2.tocca-voi::before{background:var(--testo)}
+}
+@media (min-width:1080px) and (max-width:1240px){
+  .dettaglio .due{grid-template-columns:240px minmax(0,1fr)}
+  .dettaglio .campo label{grid-template-columns:104px minmax(0,1fr)}
+  .dettaglio .campo input{padding-inline:8px}
+}
+
+/* arancio su chi sei e sul nome dello studio (scelta di Edo, da provare) */
+.chi::before{background:var(--arancio)}
+.marchio{display:inline-block;border:1.5px solid var(--arancio);border-radius:12px;padding:8px 14px}
+
+/* da fare, in ritardo, fatta: colore + simbolo + parola */
+:root{--rosso:#ff4d6d;--verde:#4cc27a}
+.segno.dafare{color:var(--arancio)}.segno.tardi{color:var(--rosso)}.segno.fatta{color:var(--verde)}
+.segno.dafare::before{content:"● "}.segno.tardi::before{content:"◆ "}.segno.fatta::before{content:"✓ "}
+.legenda{display:flex;gap:18px;font-size:0.9375rem;margin:0 0 14px}
+.impegno.fatta b{color:var(--grigio)}
+h2.ritardo{color:var(--rosso)}
+.giorni i.dafare{background:var(--arancio)}.giorni i.tardi{background:var(--rosso);border:0;width:8px;height:8px}.giorni i.fatta{background:var(--verde)}
+.giorni>span>i{display:inline-block}
+.giorni>span{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:start}
+.giorni>span>u{width:28px;margin:0 calc(50% - 14px)}
+
+/* scheda: storico, promemoria, richiesta di rifare la foto */
+.storico ol{list-style:none;margin:0;padding:0;border:1px solid var(--linea);border-radius:14px;background:var(--tessera)}
+.storico li{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--linea);font-size:0.9375rem}
+.storico li:first-child{border-top:0}.storico time{color:var(--grigio);font-variant-numeric:tabular-nums}
+.promemoria{border:1px solid var(--linea);border-radius:14px;background:var(--tessera);padding:12px 16px;margin:14px 0}
+.promemoria h2{margin:0 0 6px;color:var(--testo)}
+.promemoria ul{list-style:none;margin:0;padding:0}
+.promemoria li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--linea);font-size:0.9375rem}
+.promemoria li.passato{color:var(--grigio);text-decoration:line-through}
+.rifai{margin-top:12px}
+.motivi{display:flex;flex-wrap:wrap;gap:8px}
+.motivi button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--forte);background:none;color:var(--testo);font:0.9375rem var(--sans);cursor:pointer}
+.motivi button[aria-pressed=true]{background:var(--testo);color:var(--fondo);font-weight:600}
+@media (min-width:1080px){
+  .lato .marchio{display:block;text-align:center}
+  .giorni>span{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start}
+  .giorni>span>u{margin:0}
+  .giorni>span>i{display:none}
+  .d-scadenza .esporta{max-width:520px;padding-inline:0}
+}
+.d-scadenza .esporta,main>.esporta{padding-inline:0}
+
+/* correzioni di Bagnolino sulla versione 5 */
+:root{--rosso:#ff3d52}
+.d-scadenza .esporta{margin-top:16px}
+.d-scadenza #testo{min-height:180px}
+.barra .tasto+.tasto{margin-top:10px}
+.giorni a.tardi{background:#c81e35;color:#fff}
+.giorni i.tardi{border-radius:1px;transform:rotate(45deg)}
+.giorni i.fatta{background:none;border:2px solid var(--verde);width:8px;height:8px}
+.legenda .fatta::before{content:"○ "}.legenda .tardi::before{content:"◆ "}
+.marchio,.lato .marchio{display:inline-block;text-align:left;border-radius:999px;padding:6px 14px;font-size:1rem}
+main:not(.studio-pc) p>.marchio{margin-bottom:10px}
+.impegno .segno.dafare{color:var(--testo)}
+.impegno .segno.dafare::before{color:var(--arancio)}
+@media (min-width:1080px){.dettaglio .barra .tasto+.tasto{margin-top:0}.dettaglio .barra .pieno{order:1}.dettaglio .esporta{max-width:520px;padding-inline:0}}
+
+/* menu su «Sei …» */
+.testata .ruolo{position:relative;margin-left:auto}
+.ruolo summary{list-style:none;cursor:pointer;min-height:44px}
+.ruolo summary::-webkit-details-marker{display:none}
+.ruolo summary::after{content:"▾";font-size:0.75rem;color:var(--grigio)}
+.ruolo>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:max-content;max-width:280px;background:#141414;border:1px solid var(--forte);border-radius:14px;padding:6px 14px 10px}
+.ruolo>div a{display:flex;align-items:center;min-height:44px;color:var(--testo);text-decoration:none}
+.ruolo>div small{color:var(--grigio);font-size:0.8125rem}
+.conferma{width:100%;margin:0 0 10px;font-weight:600}
+@media (min-width:1080px){
+  .dettaglio>.testata{position:relative;z-index:6}
+  .dettaglio.d-lettera>.testata,.dettaglio.d-scadenza>.testata{justify-content:space-between;margin-bottom:0}
+  .dettaglio.d-lettera>.testata .indietro,.dettaglio.d-scadenza>.testata .indietro{display:inline-flex}
+  .dettaglio .barra{flex-wrap:wrap}
+  .dettaglio .barra .conferma{margin:0 0 4px;text-align:right}
+}
+#avviso{top:16px;bottom:auto;z-index:30}
+.ruolo summary::after{content:"›";font-size:1.25rem;line-height:1;color:var(--testo);transform:rotate(90deg)}
+.ruolo[open] summary::after{transform:rotate(-90deg)}
+
+/* accessibilità: testo che segue le preferenze (rem), bersagli da 44, fuoco sempre visibile */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mail summary,.tappe summary{min-height:44px}
+summary:focus-visible{outline:2px solid var(--arancio);outline-offset:2px}
+.file:focus-within{outline:2px solid var(--arancio);outline-offset:2px}
+h1:focus{outline:none}
+.perche:empty{display:none}
+.spunta{min-height:44px}
+.salta{display:none}
+@media (min-width:1080px){
+  .solo-puntini{display:none}
+  .lato .marchio{min-height:44px;display:inline-flex;align-items:center}
+  .giorni a{min-height:44px;font-size:.8125rem}
+  .salta{display:block;position:fixed;left:-999rem;top:8px;z-index:40;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--testo);color:var(--fondo);font:600 1rem var(--sans)}
+  .salta:focus{left:8px}
+}
+/* testo ingrandito al doppio: niente deve uscire di lato */
+.testata{flex-wrap:wrap}
+.numeri{grid-template-columns:repeat(auto-fit,minmax(5.5rem,1fr))}
+.numeri p,.errori li,.porta span{min-width:0;overflow-wrap:anywhere}
+.errori{grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr))}
+input:focus,input[type=date]:focus-within{outline:2px solid var(--testo);outline-offset:2px}
+.file input:focus{outline:0}
+/* testo al doppio: niente tagliato nei campi, nella scheda e nei numeri dell'ingresso */
+.campo{flex-wrap:wrap}
+.campo label{flex:1 1 12rem}
+.campo .ok{margin-top:clamp(8px,calc(92px - 3rem),44px)}
+.scheda{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.5rem,34%)),1fr))}
+.scheda dd{overflow-wrap:anywhere}
+.porta i{width:2.5rem;height:2.5rem}
+.porte li:not(:last-child)::after{left:calc(15px + 1.25rem)}
