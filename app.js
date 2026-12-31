@@ -191,6 +191,16 @@ function fatta(id) {
     : `<a class="tasto prova" href="#studio">Demo: ora diventi lo studio</a>`)}`;
 }
 
+// L'azienda al computer: menu a sinistra, lavoro a destra. Sul telefono restano le pagine.
+const DOMANDE = ["Chi assumi", "Che lavoro", "Che contratto", "Orario e paga", "Riepilogo"];
+function latoAzienda(nome, id) {
+  const chi = nome === "fatta" ? trova(id).azienda : AZIENDA_DEMO;
+  return `<nav class="lato" aria-label="Menu dell'azienda"><p class="marchio">${esc(chi)}</p>
+  <div class="voci"><a href="#azienda" class="${nome === "azienda" ? "qui" : ""}">Le assunzioni</a><a href="#nuova" data-azione="nuova" class="${nome === "nuova" ? "qui" : ""}">Nuova assunzione</a></div>
+  ${nome === "nuova" ? `<h2>I passi</h2><ol class="domande-lato">${DOMANDE.map((t, i) => `<li class="${i < passo ? "fatta" : i === passo ? "qui" : ""}">${i < passo ? `<button type="button" data-vai="${i}">${t}</button>` : `<span${i === passo ? ' aria-current="step"' : ""}>${t}</span>`}</li>`).join("")}</ol>` : ""}
+  <p class="piccolo">Studio di riferimento: ${esc(STUDIO)}</p></nav>`;
+}
+
 /* ───── candidato ───── */
 // Una cosa per schermata: una foto alla volta, poi i dati, poi l'invio.
 const tappe = (p) => richiesti(p).length + 2;
@@ -337,7 +347,7 @@ function pratica(id) {
   const righe = [...CAMPI.map(([k, et, tipo]) => [et, tipo === "date" ? data(p.dati[k]) : p.dati[k]]), ["Contratto collettivo", inquadramento(p).ccnl || "—"], ["Livello", inquadramento(p).livello || "—"]];
   return `${testa}<div class="due"><section><h2>Da riportare in Zucchetti </h2><p><span class="finto">a mano, per ora</span></p><div class="gruppo">
     ${righe.map(([a, b]) => `<button class="riga" data-copia="${esc(b)}"><span><small>${a}</small>${esc(b)}</span><small>copia</small></button>`).join("")}</div>
-    <a class="tasto" href="#lettera/${p.id}">Lettera di impegno (esempio)</a></section>
+    <a class="tasto" href="#lettera/${p.id}">Lettera di promessa di assunzione (esempio)</a></section>
   <section><h2>Comunicazione al centro per l'impiego</h2>
     ${p.stato === "inviata" ? `<p>Segnata come inviata il ${data(p.inviata)}. La invia una persona dal portale.</p><button class="tasto corto" data-azione="riapri-invio" data-id="${p.id}">Segnata per sbaglio? Rimetti da inviare</button>` : `<p class="allarme">Va inviata entro il <b>${data(prima(p.inizio))}</b>, il giorno prima dell'inizio.</p>${promemoria("invio", prima(p.inizio))}${esporta({ p, cosa: "Comunicazione da inviare", quando: prima(p.inizio) })}`}
     <label>Fine del periodo di prova (la decidi tu dal contratto collettivo)<input type="date" data-prova data-id="${p.id}" value="${p.prova}" ${vuota("date", p.prova)}>${aiutoData("date", p.prova)}</label>
@@ -378,9 +388,11 @@ function disegna(inCima = false) {
   const inStudio = DELLO_STUDIO.includes(nome);
   const y = scrollY, lista = app.querySelector(".lato")?.scrollTop || 0;
   const pagina = (PAGINE[nome] || ingresso)(a, b);
-  app.className = inStudio ? "studio-pc" : "";
-  app.innerHTML = inStudio ? `<button class="salta" data-azione="salta">Salta l'elenco</button>${lato(nome, a)}<div class="dettaglio d-${nome}">${pagina}</div>` : pagina;
+  const inAzienda = computer.matches && (nome === "azienda" || nome === "fatta" || (nome === "nuova" && !bozza.daStudio));
+  app.className = inStudio ? "studio-pc" : inAzienda ? "studio-pc azienda-pc" : "";
+  app.innerHTML = inStudio || inAzienda ? `<button class="salta" data-azione="salta">Salta ${inAzienda ? "il menu" : "l'elenco"}</button>${inAzienda ? latoAzienda(nome, a) : lato(nome, a)}<div class="dettaglio d-${nome}">${pagina}</div>` : pagina;
   if (inStudio) app.querySelector(".lato").scrollTop = lista;
+
   scrollTo(0, inCima ? 0 : y);
   const titolo = app.querySelector("h1");
   titolo.tabIndex = -1;
@@ -407,13 +419,13 @@ app.addEventListener("click", (e) => {
   if (motivo) { daRifare.motivo = motivo; return disegna(); }
   const p = id && trova(id);
   if (testo !== undefined) return copia(testo);
-  if (chiave) { bozza[chiave] = val; if (chiave === "ruolo") bozza.nuovo = val === "Ruolo nuovo"; return disegna(); }
+  if (chiave) { bozza[chiave] = val; if (chiave === "contratto" && val !== "Tempo determinato") bozza.fine = ""; if (chiave === "ruolo") bozza.nuovo = val === "Ruolo nuovo"; return disegna(); }
   if (vai !== undefined) { passo = Number(vai); return disegna(true); }
   if (conferma) { p.conferme[conferma] = !p.conferme[conferma] && !!p.dati[conferma]; salva(); return disegna(); }
   switch (azione) {
-    case "nuova": bozza = nuovaBozza(); passo = 0; break;
+    case "nuova": if (bozza.daStudio || !(bozza.nome || bozza.cognome || passo)) { bozza = nuovaBozza(); passo = 0; } if (location.hash === "#nuova") disegna(true); break;
     case "avvia": bozza = { ...nuovaBozza(), daStudio: true }; passo = 0; break;
-    case "su": if (passo) { passo--; disegna(true); } else location.hash = bozza.daStudio ? "studio" : "azienda"; break;
+    case "su": if (passo) { passo--; disegna(true); } else { location.hash = bozza.daStudio ? "studio" : "azienda"; bozza = nuovaBozza(); } break;
     case "avanti": {
       if (passo < PASSI.length - 1) { passo++; disegna(true); break; }
       const nuovoId = Math.max(0, ...pratiche.map((x) => x.id)) + 1;
@@ -422,7 +434,7 @@ app.addEventListener("click", (e) => {
       if (bozza.ruolo === "Ruolo nuovo" && bozza.ricorda && !(ruoli[bozza.azienda] ||= []).some((r) => r.nome === bozza.nomeRuolo)) { ruoli[bozza.azienda].push({ nome: bozza.nomeRuolo, nota: "lo studio lo sta inquadrando", mansioni: bozza.mansioni }); salvaRuoli(); }
       salva(); const dove = bozza.daStudio ? "pratica/" : "fatta/"; bozza = nuovaBozza(); passo = 0; location.hash = dove + nuovoId; break;
     }
-    case "riempi": Object.assign(bozza, { nome: "Marta", cognome: "Esempio", ruolo: RUOLI[0].nome, contratto: "Tempo indeterminato", inizio: giorno(10), orario: "Tempo pieno, 40 ore", pagaMin: "1400", pagaMax: "1600" }); passo = PASSI.length - 1; disegna(true); break;
+    case "riempi": Object.assign(bozza, { nuovo: false, nomeRuolo: "", mansioni: "", ricorda: false, fine: "", nome: "Marta", cognome: "Esempio", ruolo: RUOLI[0].nome, contratto: "Tempo indeterminato", inizio: giorno(10), orario: "Tempo pieno, 40 ore", pagaMin: "1400", pagaMax: "1600" }); passo = PASSI.length - 1; disegna(true); break;
     case "esempio": {
       const es = { ...PERSONE.anna, nome: p.nome, cognome: p.cognome };
       p.dati = es; p.documenti = documentiEsempio(es); p.tappa = richiesti(p).length;
@@ -465,7 +477,7 @@ app.addEventListener("click", (e) => {
     case "mese-giu": meseVisto++; disegna(); break;
     case "copia-testo": copia(document.getElementById("testo").value); break;
     case "stampa": print(); break;
-    case "azzera": localStorage.removeItem(CHIAVE); localStorage.removeItem(CHIAVE + "-ruoli"); pratiche = datiIniziali(); ruoli = ruoliIniziali(); avvisa("Demo ricominciata"); break;
+    case "azzera": localStorage.removeItem(CHIAVE); localStorage.removeItem(CHIAVE + "-ruoli"); pratiche = datiIniziali(); ruoli = ruoliIniziali(); bozza = nuovaBozza(); passo = 0; avvisa("Demo ricominciata"); break;
   }
 });
 

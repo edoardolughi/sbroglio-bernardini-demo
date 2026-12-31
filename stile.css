@@ -400,3 +400,37 @@ input:focus,input[type=date]:focus-within{outline:2px solid var(--testo);outline
 .scheda dd{overflow-wrap:anywhere}
 .porta i{width:2.5rem;height:2.5rem}
 .porte li:not(:last-child)::after{left:calc(15px + 1.25rem)}
+
+/* l'azienda al computer (31/12, Edo): stessa impostazione dello studio */
+@media (min-width:1080px){
+  .azienda-pc .lato .marchio{display:flex;align-items:center;justify-content:center;text-align:center;margin:0}
+  .azienda-pc .lato .voci{display:grid;gap:8px;margin:16px 0 0}
+  .azienda-pc .lato .voci a{min-height:48px;display:flex;align-items:center;padding:0 16px;border:1px solid var(--linea);border-radius:12px;color:var(--grigio);text-decoration:none}
+  .azienda-pc .lato .voci a.qui{border-color:var(--testo);color:var(--testo);font-weight:600}
+  .domande-lato{list-style:none;margin:0;padding:0;counter-reset:q}
+  .domande-lato li{counter-increment:q;display:flex;align-items:center;gap:12px;min-height:48px;color:var(--grigio)}
+  .domande-lato li::before{content:counter(q);flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--forte);display:grid;place-items:center;font-size:.875rem}
+  .domande-lato li.fatta{color:var(--testo)}.domande-lato li.fatta::before{content:"✓";border-color:var(--testo)}
+  .domande-lato li.qui{color:var(--testo);font-weight:600}.domande-lato li.qui::before{background:var(--arancio);border-color:var(--arancio);color:#060606}
+  .domande-lato button{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .azienda-pc .lato>.piccolo{margin-top:28px}
+  .azienda-pc .dettaglio{padding:16px 48px 0}
+  .azienda-pc .dettaglio>*{max-width:880px}
+  .azienda-pc .dettaglio>.testata{margin:0;justify-content:space-between}
+  .azienda-pc .dettaglio.d-nuova>.testata .indietro{display:inline-flex}
+  .azienda-pc .dettaglio>.filo{display:none}
+  .azienda-pc .dettaglio.d-nuova{flex-direction:row;flex-wrap:wrap;align-content:flex-start;column-gap:16px}
+  .azienda-pc .d-nuova>*{flex:0 0 100%}
+  .azienda-pc .d-nuova>label:not(.spunta){flex:1 1 calc(50% - 16px);max-width:432px}
+  .azienda-pc .d-nuova>.scelte{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .azienda-pc .d-nuova>.barra{margin:24px 0 0;position:static;border-top:0;padding:0 0 32px}
+  .azienda-pc .d-fatta{display:grid;grid-template-columns:repeat(2,minmax(0,424px));grid-template-rows:auto auto auto auto auto 1fr;column-gap:32px;align-content:start}
+  .azienda-pc .d-fatta>*{grid-column:1/-1}
+  .azienda-pc .d-fatta>.messaggio,.azienda-pc .d-fatta>.sotto{grid-column:1;grid-row:4;align-self:start;margin-top:8px}
+  .azienda-pc .d-fatta>.barra{grid-column:1;grid-row:5;position:static;margin:16px 0 0;padding:0;border-top:0;flex-wrap:wrap;justify-content:flex-start}
+  .azienda-pc .d-fatta>.barra .tasto{min-width:0;flex:1 1 220px}
+  .azienda-pc .d-fatta>.giro-corto{display:none}
+  .azienda-pc .d-fatta>.giro{grid-column:2;grid-row:4/span 2;align-self:start;margin-top:8px}
+  .azienda-pc .d-azienda>.barra{justify-content:flex-start;position:static;margin:24px 0 0;padding:0 0 32px;border-top:0}
+}
+@media (min-width:1080px){.azienda-pc .d-fatta>.barra .pieno{order:0}.azienda-pc .d-fatta>.barra .prova{order:2}}
