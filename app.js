@@ -131,7 +131,7 @@ function ingresso() {
   const studioDa = pratiche.filter((p) => p.stato === "controllare" || p.stato === "pronta").length;
   const porta = (n, dove, titolo, cosa, avviso) => `<li><a class="porta" href="#${dove}"><i>${n}</i><span><b>${titolo}</b><small>${cosa}</small>${avviso ? `<em>${esc(avviso)}</em>` : ""}</span></a></li>`;
   return `${testata(`<span class="marchio">${esc(STUDIO)}</span>`, "")}
-  <h1>Nuove<br>assunzioni</h1><p class="sotto">Un'assunzione passa per tre persone, in quest'ordine. Tu chi sei?</p>
+  <h1>Nuove <br>assunzioni</h1><p class="sotto">Un'assunzione passa per tre persone, in quest'ordine. Tu chi sei?</p>
   <ol class="porte">
     ${porta(1, "azienda", "Sono l'azienda", "Devo assumere: dico chi, che lavoro, da quando.", link ? `${link} link da mandare` : "")}
     ${porta(2, cand ? "candidato/" + cand.id : "azienda", "Sono la persona assunta", "Compilo i miei dati e fotografo i documenti, dal link che ricevo.", cand ? `${cand.nome} deve mandare i documenti` : "")}
